@@ -7,12 +7,64 @@ use App\Models\JadwalPeriksa;
 use App\Models\Obat;
 use App\Models\Periksa;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ExportController extends Controller
 {
     public function dokter(): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->dokterData(), 'data-dokter.xlsx');
+    }
+
+    public function dokterPdf(): Response
+    {
+        return $this->downloadPdf($this->dokterData(), 'Data Dokter', 'data-dokter.pdf');
+    }
+
+    public function pasien(): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->pasienData(), 'data-pasien.xlsx');
+    }
+
+    public function pasienPdf(): Response
+    {
+        return $this->downloadPdf($this->pasienData(), 'Data Pasien', 'data-pasien.pdf');
+    }
+
+    public function obat(): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->obatData(), 'data-obat.xlsx');
+    }
+
+    public function obatPdf(): Response
+    {
+        return $this->downloadPdf($this->obatData(), 'Data Obat', 'data-obat.pdf');
+    }
+
+    public function jadwalDokter(): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->jadwalDokterData(), 'jadwal-saya.xlsx');
+    }
+
+    public function jadwalDokterPdf(): Response
+    {
+        return $this->downloadPdf($this->jadwalDokterData(), 'Jadwal Periksa', 'jadwal-saya.pdf');
+    }
+
+    public function riwayatDokter(): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->riwayatDokterData(), 'riwayat-pasien-dokter.xlsx');
+    }
+
+    public function riwayatDokterPdf(): Response
+    {
+        return $this->downloadPdf($this->riwayatDokterData(), 'Riwayat Pasien', 'riwayat-pasien-dokter.pdf');
+    }
+
+    private function dokterData(): array
     {
         $rows = User::query()->where('role', 'dokter')->with('poli')->orderBy('nama')->get()
             ->map(fn (User $dokter) => [
@@ -23,13 +75,13 @@ class ExportController extends Controller
                 $dokter->poli?->nama_poli,
             ])->all();
 
-        return Excel::download(new TableExport(
-            ['Nama Dokter', 'Email', 'No. KTP', 'No. HP', 'Poli'],
-            $rows,
-        ), 'data-dokter.xlsx');
+        return [
+            'headings' => ['Nama Dokter', 'Email', 'No. KTP', 'No. HP', 'Poli'],
+            'rows' => $rows,
+        ];
     }
 
-    public function pasien(): BinaryFileResponse
+    private function pasienData(): array
     {
         $rows = User::query()->where('role', 'pasien')->orderBy('nama')->get()
             ->map(fn (User $pasien) => [
@@ -41,13 +93,13 @@ class ExportController extends Controller
                 $pasien->no_rm,
             ])->all();
 
-        return Excel::download(new TableExport(
-            ['Nama Pasien', 'Email', 'No. KTP', 'No. HP', 'Alamat', 'No. Rekam Medis'],
-            $rows,
-        ), 'data-pasien.xlsx');
+        return [
+            'headings' => ['Nama Pasien', 'Email', 'No. KTP', 'No. HP', 'Alamat', 'No. Rekam Medis'],
+            'rows' => $rows,
+        ];
     }
 
-    public function obat(): BinaryFileResponse
+    private function obatData(): array
     {
         $rows = Obat::query()->orderBy('nama_obat')->get()
             ->map(fn (Obat $obat) => [
@@ -57,13 +109,13 @@ class ExportController extends Controller
                 $obat->harga,
             ])->all();
 
-        return Excel::download(new TableExport(
-            ['Nama Obat', 'Kemasan', 'Stok', 'Harga'],
-            $rows,
-        ), 'data-obat.xlsx');
+        return [
+            'headings' => ['Nama Obat', 'Kemasan', 'Stok', 'Harga'],
+            'rows' => $rows,
+        ];
     }
 
-    public function jadwalDokter(): BinaryFileResponse
+    private function jadwalDokterData(): array
     {
         $rows = JadwalPeriksa::query()
             ->where('id_dokter', auth()->id())
@@ -79,13 +131,13 @@ class ExportController extends Controller
                 $jadwal->dokter->poli?->nama_poli,
             ])->all();
 
-        return Excel::download(new TableExport(
-            ['Hari', 'Jam Mulai', 'Jam Selesai', 'Status', 'Poli'],
-            $rows,
-        ), 'jadwal-saya.xlsx');
+        return [
+            'headings' => ['Hari', 'Jam Mulai', 'Jam Selesai', 'Status', 'Poli'],
+            'rows' => $rows,
+        ];
     }
 
-    public function riwayatDokter(): BinaryFileResponse
+    private function riwayatDokterData(): array
     {
         $rows = Periksa::query()
             ->whereHas('daftarPoli.jadwalPeriksa', fn ($query) => $query->where('id_dokter', auth()->id()))
@@ -100,9 +152,23 @@ class ExportController extends Controller
                 $periksa->biaya_periksa,
             ])->all();
 
-        return Excel::download(new TableExport(
-            ['Nama Pasien', 'Poli', 'Tanggal Pemeriksaan', 'Catatan Dokter', 'Biaya'],
-            $rows,
-        ), 'riwayat-pasien-dokter.xlsx');
+        return [
+            'headings' => ['Nama Pasien', 'Poli', 'Tanggal Pemeriksaan', 'Catatan Dokter', 'Biaya'],
+            'rows' => $rows,
+        ];
+    }
+
+    private function downloadExcel(array $data, string $filename): BinaryFileResponse
+    {
+        return Excel::download(new TableExport($data['headings'], $data['rows']), $filename);
+    }
+
+    private function downloadPdf(array $data, string $title, string $filename): Response
+    {
+        return Pdf::loadView('exports.table', [
+            'title' => $title,
+            'headings' => $data['headings'],
+            'rows' => $data['rows'],
+        ])->setPaper('a4', 'landscape')->download($filename);
     }
 }

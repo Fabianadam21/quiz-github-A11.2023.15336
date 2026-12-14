@@ -11,6 +11,10 @@
             <i class="fas fa-file-excel"></i>
             Export Excel
         </a>
+        <a href="{{ route('admin.export.obat.pdf') }}" class="inline-flex h-10 w-36 items-center justify-center gap-2 border border-red-600 px-3 text-sm font-semibold text-red-600 rounded-xl transition hover:bg-red-600 hover:text-white">
+            <i class="fas fa-file-pdf"></i>
+            Export PDF
+        </a>
         <a href="{{ route('obat.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 
                   bg-primary hover:bg-primary/90 
                   text-white text-sm font-semibold 

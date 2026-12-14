@@ -43,8 +43,11 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::resource('pasien', AdminPasienController::class);
     Route::resource('obat', ObatController::class);
     Route::get('/export/dokter', [ExportController::class, 'dokter'])->name('admin.export.dokter');
+    Route::get('/export/dokter/pdf', [ExportController::class, 'dokterPdf'])->name('admin.export.dokter.pdf');
     Route::get('/export/pasien', [ExportController::class, 'pasien'])->name('admin.export.pasien');
+    Route::get('/export/pasien/pdf', [ExportController::class, 'pasienPdf'])->name('admin.export.pasien.pdf');
     Route::get('/export/obat', [ExportController::class, 'obat'])->name('admin.export.obat');
+    Route::get('/export/obat/pdf', [ExportController::class, 'obatPdf'])->name('admin.export.obat.pdf');
     Route::get('/pembayaran', [PembayaranController::class, 'adminIndex'])->name('admin.pembayaran.index');
     Route::get('/pembayaran/{periksa}/bukti', [PembayaranController::class, 'showProof'])->name('admin.pembayaran.proof');
     Route::patch('/pembayaran/{periksa}/verifikasi', [PembayaranController::class, 'verify'])->name('admin.pembayaran.verify');
@@ -57,7 +60,9 @@ Route::middleware(['auth', 'role:dokter'])->prefix('dokter')->group(function () 
     Route::get('/antrian/{daftarPoli}/periksa', [DokterWorkspaceController::class, 'createExamination'])->name('dokter.periksa.create');
     Route::post('/antrian/{daftarPoli}/periksa', [DokterWorkspaceController::class, 'storeExamination'])->name('dokter.periksa.store');
     Route::get('/export/jadwal', [ExportController::class, 'jadwalDokter'])->name('dokter.export.jadwal');
+    Route::get('/export/jadwal/pdf', [ExportController::class, 'jadwalDokterPdf'])->name('dokter.export.jadwal.pdf');
     Route::get('/export/riwayat-pasien', [ExportController::class, 'riwayatDokter'])->name('dokter.export.riwayat');
+    Route::get('/export/riwayat-pasien/pdf', [ExportController::class, 'riwayatDokterPdf'])->name('dokter.export.riwayat.pdf');
 
     Route::resource('jadwal-periksa', JadwalPeriksaController::class);
 });

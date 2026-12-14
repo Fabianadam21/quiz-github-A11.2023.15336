@@ -5,6 +5,9 @@
             <a href="{{ route('admin.export.dokter') }}" class="inline-flex h-10 w-36 items-center justify-center gap-2 border border-primary px-3 text-sm font-semibold text-primary rounded-xl transition hover:bg-primary hover:text-white">
                 <i class="fas fa-file-excel"></i> Export Excel
             </a>
+            <a href="{{ route('admin.export.dokter.pdf') }}" class="inline-flex h-10 w-36 items-center justify-center gap-2 border border-red-600 px-3 text-sm font-semibold text-red-600 rounded-xl transition hover:bg-red-600 hover:text-white">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </a>
             <a href="{{ route('dokter.create') }}" class="btn bg-primary text-white rounded-lg">
                 <i class="fas fa-plus"></i> Tambah Dokter
             </a>
